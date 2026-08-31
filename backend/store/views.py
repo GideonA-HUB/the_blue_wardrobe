@@ -91,9 +91,9 @@ class DesignViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(is_preorder=True).filter(
                 Q(preorder_end_at__isnull=True) | Q(preorder_end_at__gt=now)
             ).order_by('-created_at', '-id')
-        elif filter_param in ('featured', 'feature') or featured_param in {'1', 'true', 'yes'}:
-            # Homepage Featured Designs — never mix with Atelier Reserve preorders
-            qs = qs.filter(is_featured=True, is_preorder=False).order_by('-created_at', '-id')
+        elif filter_param in ('featured', 'feature', 'curated', 'curated-edit', 'homepage') or featured_param in {'1', 'true', 'yes'}:
+            # Homepage "The Curated Edit" — featured dresses (preorder and ready-to-wear)
+            qs = qs.filter(is_featured=True).order_by('-created_at', '-id')
         return qs
 
     @action(detail=False, methods=['get'], url_path='atelier-reserve')

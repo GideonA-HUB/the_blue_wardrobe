@@ -204,10 +204,10 @@ class DesignAdmin(admin.ModelAdmin):
                 'video',
             ),
         }),
-        ('Featured Designs', {
+        ('The Curated Edit (Homepage)', {
             'description': (
-                'Check this to show the dress in the homepage Featured Designs section. '
-                'Atelier Reserve (preorder) dresses are excluded from Featured automatically.'
+                'Check this to show the dress in The Curated Edit on the homepage. '
+                'You can also enable Atelier Reserve / preorder on the same dress.'
             ),
             'fields': ('is_featured',),
         }),
@@ -215,8 +215,7 @@ class DesignAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
             'description': (
                 'Mark unreleased dresses for private preorder. '
-                'If start/end are empty when Preorder is enabled, they default to now and now + 14 days. '
-                'Enabling preorder clears Featured Designs for this dress.'
+                'If start/end are empty when Preorder is enabled, they default to now and now + 14 days.'
             ),
             'fields': (
                 'is_preorder',
@@ -262,23 +261,15 @@ class DesignAdmin(admin.ModelAdmin):
             updated += 1
         self.message_user(request, f'Stopped Atelier Reserve for {updated} design(s).')
 
-    @admin.action(description='Mark selected as Featured Designs')
+    @admin.action(description='Mark selected for The Curated Edit (homepage)')
     def mark_featured(self, request, queryset):
-        updated = 0
-        for design in queryset.filter(is_preorder=False):
-            design.is_featured = True
-            design.save(update_fields=['is_featured', 'updated_at'])
-            updated += 1
-        skipped = queryset.filter(is_preorder=True).count()
-        msg = f'Marked {updated} design(s) as Featured.'
-        if skipped:
-            msg += f' Skipped {skipped} Atelier Reserve preorder(s).'
-        self.message_user(request, msg)
+        updated = queryset.update(is_featured=True)
+        self.message_user(request, f'Marked {updated} design(s) for The Curated Edit.')
 
-    @admin.action(description='Remove selected from Featured Designs')
+    @admin.action(description='Remove selected from The Curated Edit (homepage)')
     def unmark_featured(self, request, queryset):
         updated = queryset.update(is_featured=False)
-        self.message_user(request, f'Removed {updated} design(s) from Featured Designs.')
+        self.message_user(request, f'Removed {updated} design(s) from The Curated Edit.')
 
     def clean(self, obj):
         # Handle video field issues before saving

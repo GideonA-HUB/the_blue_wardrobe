@@ -765,9 +765,9 @@ export default function AdminDashboard() {
                         <td className="py-3 px-4 font-semibold text-blue-wardrobe-dark">{design.title}</td>
                         <td className="py-3 px-4">
                           <div className="flex flex-wrap gap-1">
-                            {design.is_featured && !design.is_preorder && (
+                            {design.is_featured && (
                               <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-800">
-                                Featured
+                                Curated Edit
                               </span>
                             )}
                             {design.is_preorder ? (
@@ -1590,7 +1590,7 @@ function Modal({ type, item, collections, materials, onClose, onSave }: {
           description: formData.description,
           price: formData.price,
           collection_id: formData.collection_id,
-          is_featured: Boolean(formData.is_featured) && !Boolean(formData.is_preorder),
+          is_featured: Boolean(formData.is_featured),
           is_preorder: Boolean(formData.is_preorder),
           preorder_start_at: formData.is_preorder
             ? datetimeLocalToIso(formData.preorder_start_at)
@@ -1770,28 +1770,26 @@ function Modal({ type, item, collections, materials, onClose, onSave }: {
                 </div>
               </div>
 
-              {/* Featured Designs */}
+              {/* The Curated Edit (homepage) */}
               <div className="rounded-xl border border-emerald-200/60 bg-emerald-50/40 p-4 space-y-2">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={Boolean(formData.is_featured) && !Boolean(formData.is_preorder)}
-                    disabled={Boolean(formData.is_preorder)}
+                    checked={Boolean(formData.is_featured)}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
                         is_featured: e.target.checked,
-                        is_preorder: e.target.checked ? false : formData.is_preorder,
                       })
                     }
-                    className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 disabled:opacity-50"
+                    className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500"
                   />
                   <span className="text-sm font-medium text-blue-wardrobe-dark">
-                    Featured Designs (homepage)
+                    The Curated Edit (homepage)
                   </span>
                 </label>
                 <p className="text-xs text-gray-500">
-                  Show this dress in Featured Designs. Disabled while Atelier Reserve / preorder is enabled.
+                  Show this dress in The Curated Edit on the homepage. Works alongside preorder.
                 </p>
               </div>
 
@@ -1805,7 +1803,6 @@ function Modal({ type, item, collections, materials, onClose, onSave }: {
                       setFormData({
                         ...formData,
                         is_preorder: e.target.checked,
-                        is_featured: e.target.checked ? false : formData.is_featured,
                         preorder_wait_days: formData.preorder_wait_days || 14,
                       })
                     }

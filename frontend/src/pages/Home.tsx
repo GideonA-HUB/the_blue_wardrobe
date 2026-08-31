@@ -8,7 +8,6 @@ import NewsletterBanner from '../components/NewsletterBanner'
 import VideoSection from '../components/VideoSection'
 import InfoCardsSection from '../components/InfoCardsSection'
 import DesignPriceLines from '../components/DesignPriceLines'
-import AtelierReserveSection from '../components/AtelierReserveSection'
 import DesignCardBadges from '../components/DesignCardBadges'
 import DesignPagination from '../components/DesignPagination'
 import { getCachedAllDesigns, setCachedAllDesigns } from '../lib/designsCache'
@@ -35,6 +34,7 @@ type Design = {
   average_rating: number
   total_reviews: number
   is_preorder?: boolean
+  created_at?: string
 }
 
 type HomepageApi = {
@@ -67,7 +67,12 @@ export default function Home() {
         setLoading(true)
         const response = await api.get('/designs/?filter=featured')
         const rows = Array.isArray(response.data) ? [...response.data] : []
-        rows.sort((a: Design, b: Design) => b.id - a.id)
+        rows.sort((a: Design, b: Design) => {
+          const aTime = a.created_at ? new Date(a.created_at).getTime() : 0
+          const bTime = b.created_at ? new Date(b.created_at).getTime() : 0
+          if (bTime !== aTime) return bTime - aTime
+          return b.id - a.id
+        })
         setCachedAllDesigns(rows)
         setAllDesigns(rows)
       } catch (error) {
@@ -109,9 +114,7 @@ export default function Home() {
     <div className="min-h-screen">
       <AnimatedHero hero={homepage?.hero} />
 
-      <AtelierReserveSection />
-      
-      {/* Featured Designs Section */}
+      {/* The Curated Edit — signature homepage section (ready-to-wear + preorder) */}
       <section 
         id="designs-section"
         className="relative mb-16 mt-16 overflow-hidden pt-4 md:mb-20 md:mt-24 md:pt-6"
@@ -126,17 +129,26 @@ export default function Home() {
         
         <div className="relative z-10 mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="text-center md:text-left">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.35em] text-blue-wardrobe-light dark:text-blue-luxury-300">
+              Signature selection
+            </p>
             <h2 className="mb-4 text-4xl font-serif font-semibold text-blue-wardrobe-dark dark:text-blue-luxury-200 md:text-5xl">
-              Featured Designs
+              The Curated Edit
             </h2>
             <p className="mx-auto max-w-2xl text-lg text-gray-600 dark:text-slate-300 md:mx-0">
-              Discover our latest dress diaries crafted from rare, luxurious fabrics sourced globally.
+              Dress diaries and private atelier reservations — our newest pieces, curated for you.
             </p>
             <div className="mt-4 text-sm text-gray-500 dark:text-slate-400">
               Page {currentPage} of {totalPages} • {allDesigns.length} designs total
             </div>
           </div>
-          <div className="flex justify-center md:justify-end gap-3">
+          <div className="flex flex-wrap justify-center gap-3 md:justify-end">
+            <Link
+              to="/designs?filter=preorders"
+              className="inline-flex items-center rounded-full border border-blue-wardrobe-light/30 bg-white/80 px-5 py-3 text-sm font-medium text-blue-wardrobe-dark backdrop-blur-sm transition-all duration-300 hover:border-blue-wardrobe-light hover:bg-blue-wardrobe-dark hover:text-white dark:border-slate-600 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-blue-luxury-600"
+            >
+              View all preorder
+            </Link>
             <Link
               to="/designs"
               className="inline-flex items-center rounded-full border border-blue-wardrobe-light/25 bg-white px-5 py-3 text-sm font-medium text-blue-wardrobe-dark transition-all duration-300 hover:bg-blue-wardrobe-light hover:text-white hover:scale-105 hover:shadow-lg"
@@ -173,7 +185,7 @@ export default function Home() {
                 >
                   <Link
                     to={`/designs/${design.id}`}
-                    id={`featured-design-${design.id}`}
+                    id={`curated-design-${design.id}`}
                     className="group luxury-shadow flex h-full flex-col rounded-xl sm:rounded-lg overflow-hidden hover:luxury-shadow-lg transition-all duration-500 bg-white block border border-gray-100/80 dark:border-slate-700"
                   >
                     <div className="relative aspect-[3/4] w-full bg-gradient-to-br from-blue-50 to-blue-100 overflow-hidden cursor-pointer group">
