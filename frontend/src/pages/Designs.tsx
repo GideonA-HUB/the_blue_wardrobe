@@ -57,7 +57,7 @@ export default function Designs() {
 
   useEffect(() => {
     document.title = isPreorderFilter
-      ? 'Atelier Reserve — THE BLUE WARDROBE'
+      ? 'Preorder Dresses — THE BLUE WARDROBE'
       : 'All Designs — THE BLUE WARDROBE'
     
     const fetchDesigns = async () => {
@@ -140,7 +140,7 @@ export default function Designs() {
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="mb-4 text-3xl font-serif font-semibold text-blue-wardrobe-dark dark:text-blue-luxury-200 md:text-4xl">
-              {isPreorderFilter ? 'Atelier Reserve' : 'All Designs'}
+              {isPreorderFilter ? 'Preorder Dresses' : 'All Designs'}
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-gray-600 dark:text-slate-300">
               {isPreorderFilter
@@ -291,7 +291,7 @@ export default function Designs() {
                         )}
                       </div>
                       <div className="mt-2 sm:mt-4 w-full rounded-lg border border-gray-300 dark:border-slate-600 py-1.5 sm:py-2 text-center text-[11px] sm:text-sm font-medium text-blue-wardrobe-dark dark:text-slate-200 transition-colors group-hover:border-blue-wardrobe-light group-hover:bg-blue-50/60 dark:group-hover:border-blue-luxury-400 dark:group-hover:bg-blue-900/40">
-                        View design
+                        {design.is_preorder ? 'Preorder Now' : 'View design'}
                       </div>
                     </div>
                   </Link>

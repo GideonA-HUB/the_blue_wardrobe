@@ -339,7 +339,7 @@ export default function Product() {
             <div>
               {design.is_preorder && (
                 <span className="mb-2 inline-block rounded-full border border-blue-wardrobe-light/30 bg-blue-wardrobe-dark px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-white dark:bg-blue-luxury-600">
-                  Atelier Reserve
+                  Preorder Dress
                 </span>
               )}
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-serif font-semibold text-blue-wardrobe-dark tracking-tight">
@@ -378,7 +378,7 @@ export default function Product() {
                 )}
                 {design.preorder_status === 'closed' && (
                   <p className="mt-2 text-xs uppercase tracking-wider text-red-600 dark:text-red-400">
-                    This Atelier Reserve window has closed
+                    This preorder window has closed
                   </p>
                 )}
                 {design.preorder_status === 'open' && (
@@ -604,8 +604,8 @@ export default function Product() {
                   setToast({
                     message:
                       design.preorder_status === 'upcoming'
-                        ? 'This Atelier Reserve dress is not open for preorder yet.'
-                        : 'This Atelier Reserve window has closed.',
+                        ? 'This preorder dress is not open for preorder yet.'
+                        : 'This preorder window has closed.',
                     type: 'error',
                   })
                   return

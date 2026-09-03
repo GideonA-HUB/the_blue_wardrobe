@@ -226,7 +226,7 @@ export default function CollectionDetail() {
                     </div>
                   </div>
                   <div className="mt-2 sm:mt-3 w-full rounded-lg border border-gray-300 py-1.5 sm:py-2 text-center text-[11px] sm:text-sm font-medium text-blue-wardrobe-dark transition-colors group-hover:border-blue-wardrobe-light group-hover:bg-blue-50/60">
-                    View design
+                    {d.is_preorder ? 'Preorder Now' : 'View design'}
                   </div>
                 </div>
               </Link>

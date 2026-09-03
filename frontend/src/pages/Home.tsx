@@ -263,7 +263,7 @@ export default function Home() {
                         )}
                       </div>
                       <div className="mt-2 sm:mt-4 w-full rounded-lg border border-gray-300 dark:border-slate-600 py-1.5 sm:py-2 text-center text-[11px] sm:text-sm font-medium text-blue-wardrobe-dark dark:text-slate-200 transition-colors group-hover:border-blue-wardrobe-light group-hover:bg-blue-50/60 dark:group-hover:border-blue-luxury-400 dark:group-hover:bg-blue-900/40">
-                        View design
+                        {design.is_preorder ? 'Preorder Now' : 'View design'}
                       </div>
                     </div>
                   </Link>

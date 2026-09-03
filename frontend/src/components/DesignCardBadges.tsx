@@ -10,7 +10,7 @@ type DesignCardBadgesProps = {
 /**
  * Product-card status badges. On narrow mobile cards, discount and
  * out-of-stock sit on the bottom of the image so they never collide
- * with Atelier Reserve (or each other) at the top.
+ * with the Preorder Dress badge (or each other) at the top.
  */
 export default function DesignCardBadges({
   isPreorder = false,
@@ -31,7 +31,7 @@ export default function DesignCardBadges({
         <div
           className={`absolute left-2 top-2 z-10 max-w-[70%] truncate border border-white/25 bg-blue-wardrobe-dark/90 backdrop-blur-sm sm:left-3 sm:top-3 ${pill}`}
         >
-          Atelier Reserve
+          Preorder Dress
         </div>
       )}
 
