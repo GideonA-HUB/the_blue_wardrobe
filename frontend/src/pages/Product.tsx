@@ -239,7 +239,7 @@ export default function Product() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         {/* Image Gallery */}
         <div className="animate-fade-in">
-          <div className="luxury-shadow rounded-lg overflow-hidden cursor-pointer group bg-white animate-scale-in"
+          <div className="relative luxury-shadow rounded-lg overflow-hidden cursor-pointer group bg-white animate-scale-in"
                onClick={() => {
                  if (design.images?.length > 0) {
                    // Create modal for full image viewing
@@ -279,6 +279,11 @@ export default function Product() {
                     THE BLUE WARDROBE
                   </div>
                 </div>
+              </div>
+            )}
+            {design.total_stock === 0 && (
+              <div className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-red-700 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white sm:text-xs">
+                Out of stock
               </div>
             )}
           </div>

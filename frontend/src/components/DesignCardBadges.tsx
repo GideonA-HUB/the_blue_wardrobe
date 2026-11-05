@@ -8,9 +8,8 @@ type DesignCardBadgesProps = {
 }
 
 /**
- * Product-card status badges. On narrow mobile cards, discount and
- * out-of-stock sit on the bottom of the image so they never collide
- * with the Preorder Dress badge (or each other) at the top.
+ * Product-card status badges. Preorder stays top-left and out-of-stock
+ * stays top-right. A discount moves to the bottom when either is present.
  */
 export default function DesignCardBadges({
   isPreorder = false,
@@ -18,9 +17,8 @@ export default function DesignCardBadges({
   discountPercentage = 0,
   totalStock = 1,
 }: DesignCardBadgesProps) {
-  const outOfStock = !isPreorder && totalStock === 0
+  const outOfStock = totalStock === 0
   const showDiscount = Boolean(hasDiscount && discountPercentage > 0)
-  const crowding = [isPreorder, showDiscount, outOfStock].filter(Boolean).length > 1
 
   const pill =
     'pointer-events-none whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-white sm:px-2 sm:py-1 sm:text-xs'
@@ -29,7 +27,9 @@ export default function DesignCardBadges({
     <>
       {isPreorder && (
         <div
-          className={`absolute left-2 top-2 z-10 max-w-[70%] truncate border border-white/25 bg-blue-wardrobe-dark/90 backdrop-blur-sm sm:left-3 sm:top-3 ${pill}`}
+          className={`absolute left-2 top-2 z-10 truncate border border-white/25 bg-blue-wardrobe-dark/90 backdrop-blur-sm sm:left-3 sm:top-3 ${
+            outOfStock ? 'max-w-[52%]' : 'max-w-[70%]'
+          } ${pill}`}
         >
           Preorder Dress
         </div>
@@ -38,7 +38,7 @@ export default function DesignCardBadges({
       {showDiscount && (
         <div
           className={`${
-            crowding || isPreorder || outOfStock
+            isPreorder || outOfStock
               ? 'absolute bottom-2 left-2 z-10 sm:bottom-3 sm:left-3'
               : 'absolute left-2 top-2 z-10 sm:left-3 sm:top-3'
           } bg-red-600 ${pill}`}
@@ -48,13 +48,7 @@ export default function DesignCardBadges({
       )}
 
       {outOfStock && (
-        <div
-          className={`${
-            crowding || showDiscount || isPreorder
-              ? 'absolute bottom-2 right-2 z-10 sm:bottom-3 sm:right-3'
-              : 'absolute right-2 top-2 z-10 sm:right-3 sm:top-3'
-          } bg-red-700 ${pill}`}
-        >
+        <div className={`absolute right-2 top-2 z-10 sm:right-3 sm:top-3 bg-red-700 ${pill}`}>
           <span className="sm:hidden">SOLD OUT</span>
           <span className="hidden sm:inline">OUT OF STOCK</span>
         </div>

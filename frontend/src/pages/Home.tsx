@@ -159,7 +159,7 @@ export default function Home() {
         </div>
         
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 md:gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 md:gap-6 lg:gap-8 xl:mx-auto xl:max-w-6xl">
             {[...Array(6)].map((_, index) => (
               <div key={index} className="animate-pulse rounded-xl border border-gray-100/80 bg-white p-2.5 sm:p-4">
                 <div className="aspect-[3/4] w-full bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg mb-2 sm:mb-4" />
@@ -174,7 +174,7 @@ export default function Home() {
               isTransitioning ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
             }`}
           >
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 items-stretch gap-2 sm:gap-4 md:gap-6 lg:gap-8">
+            <div className="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-2 sm:gap-4 md:gap-6 lg:grid-cols-3 lg:gap-8 xl:mx-auto xl:max-w-6xl">
               {currentDesigns.map((design, index) => (
                 <div
                   key={design.id}
