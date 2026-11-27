@@ -6,7 +6,7 @@ from .currency_utils import convert_from_ngn
 from .models import (
     Collection, Design, DesignImage, SizeMeasurement, SizeInventory, Cart, CartItem, Material, SiteAsset, Order, OrderItem,
     Customer, ContactMessage, Subscriber, Video, VideoComment, VideoLike, VideoCommentLike, InfoCard, DesignReview,
-    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide,
+    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement,
 )
 
 
@@ -52,6 +52,37 @@ class AtelierStorySlideSerializer(serializers.ModelSerializer):
 
     def get_image_url(self, obj):
         return absolute_media_url(self.context.get('request'), obj.image)
+
+
+class SaleAnnouncementSerializer(serializers.ModelSerializer):
+    megaphone_image_url = serializers.SerializerMethodField()
+    poster_image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SaleAnnouncement
+        fields = [
+            'id',
+            'title',
+            'badge_text',
+            'headline',
+            'offer_website',
+            'offer_whatsapp',
+            'offer_extra',
+            'marquee_text',
+            'megaphone_image_url',
+            'poster_image_url',
+            'cta_label',
+            'cta_url',
+            'order',
+            'start_date',
+            'end_date',
+        ]
+
+    def get_megaphone_image_url(self, obj):
+        return absolute_media_url(self.context.get('request'), obj.megaphone_image)
+
+    def get_poster_image_url(self, obj):
+        return absolute_media_url(self.context.get('request'), obj.poster_image)
 
 
 class DesignImageSerializer(serializers.ModelSerializer):

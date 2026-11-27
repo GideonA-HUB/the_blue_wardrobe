@@ -8,7 +8,7 @@ from .models import (
     Material, Collection, Design, DesignImage, SizeMeasurement, SizeInventory, Cart, CartItem, SiteAsset, Customer, Order, OrderItem,
     ContactMessage, Subscriber, PaymentLog, Video, VideoComment, VideoLike, VideoCommentLike, InfoCard,
     BusinessProfile, BlogPost, BlogPostMedia, BlogComment, BlogPostLike, BlogCommentLike, DesignReview,
-    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, StoreCurrencySettings,
+    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement, StoreCurrencySettings,
 )
 
 
@@ -706,6 +706,51 @@ class AtelierStorySlideAdmin(admin.ModelAdmin):
     list_editable = ('sort_order', 'is_active')
     ordering = ('sort_order', 'id')
     search_fields = ('title', 'description')
+
+
+@admin.register(SaleAnnouncement)
+class SaleAnnouncementAdmin(admin.ModelAdmin):
+    list_display = (
+        'title',
+        'badge_text',
+        'start_date',
+        'end_date',
+        'is_active',
+        'order',
+        'updated_at',
+    )
+    list_filter = ('is_active', 'start_date', 'end_date')
+    list_editable = ('is_active', 'order')
+    search_fields = ('title', 'badge_text', 'headline', 'marquee_text')
+    ordering = ('order', '-updated_at')
+    fieldsets = (
+        ('Visibility', {
+            'description': (
+                'Inactive announcements are hidden. Optional dates auto-hide outside the sale window.'
+            ),
+            'fields': ('is_active', 'order', 'start_date', 'end_date'),
+        }),
+        ('Copy', {
+            'fields': (
+                'title',
+                'badge_text',
+                'headline',
+                'offer_website',
+                'offer_whatsapp',
+                'offer_extra',
+                'marquee_text',
+            ),
+        }),
+        ('Images', {
+            'description': (
+                'Upload the megaphone graphic and/or the sale poster. Leave blank to hide those slots.'
+            ),
+            'fields': ('megaphone_image', 'poster_image'),
+        }),
+        ('Call to action', {
+            'fields': ('cta_label', 'cta_url'),
+        }),
+    )
 
 
 @admin.register(StoreCurrencySettings)

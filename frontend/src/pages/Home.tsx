@@ -10,6 +10,7 @@ import InfoCardsSection from '../components/InfoCardsSection'
 import DesignPriceLines from '../components/DesignPriceLines'
 import DesignCardBadges from '../components/DesignCardBadges'
 import DesignPagination from '../components/DesignPagination'
+import SaleAnnouncementBar, { type SaleAnnouncement } from '../components/SaleAnnouncementBar'
 import { getCachedAllDesigns, setCachedAllDesigns } from '../lib/designsCache'
 
 type Design = {
@@ -39,6 +40,7 @@ type Design = {
 
 type HomepageApi = {
   hero: HomeHeroPayload
+  sale_announcements?: SaleAnnouncement[]
   atelier_slides: AtelierSlide[]
 }
 
@@ -113,6 +115,8 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <AnimatedHero hero={homepage?.hero} />
+
+      <SaleAnnouncementBar announcements={homepage?.sale_announcements} />
 
       {/* The Curated Edit — signature homepage section (ready-to-wear + preorder) */}
       <section 

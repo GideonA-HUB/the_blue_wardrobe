@@ -412,6 +412,96 @@ class HeroMarqueeSlide(models.Model):
         return f'Hero slide {self.id}'
 
 
+class SaleAnnouncement(models.Model):
+    """
+    Homepage ad / sale banner shown immediately beneath the hero.
+    Supports badge, offers, continuous marquee text, optional images, and CTA.
+    """
+
+    title = models.CharField(max_length=255)
+    badge_text = models.CharField(
+        max_length=80,
+        blank=True,
+        help_text='Short pill label, e.g. PREORDER SALE',
+    )
+    headline = models.CharField(max_length=255, blank=True)
+    offer_website = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text='e.g. 25% OFF WEBSITE ORDERS',
+    )
+    offer_whatsapp = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text='e.g. 20% OFF WHATSAPP ORDERS',
+    )
+    offer_extra = models.CharField(
+        max_length=120,
+        blank=True,
+        help_text='e.g. FREE ACCESSORY',
+    )
+    marquee_text = models.TextField(
+        help_text='Continuous scrolling announcement text shown on the homepage banner.',
+    )
+    megaphone_image = models.ImageField(
+        upload_to='announcements/',
+        null=True,
+        blank=True,
+        help_text='Optional megaphone / shout graphic (left side on desktop).',
+    )
+    poster_image = models.ImageField(
+        upload_to='announcements/',
+        null=True,
+        blank=True,
+        help_text='Optional sale poster graphic (right side / mobile).',
+    )
+    cta_label = models.CharField(max_length=80, blank=True, default='Shop the Sale')
+    cta_url = models.CharField(
+        max_length=255,
+        blank=True,
+        default='/designs',
+        help_text='Internal path (/designs) or full URL',
+    )
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(
+        default=0,
+        help_text='Lower numbers appear first when several are active.',
+    )
+    start_date = models.DateField(
+        null=True,
+        blank=True,
+        help_text='Sale start date (optional — leave blank for no start limit)',
+    )
+    end_date = models.DateField(
+        null=True,
+        blank=True,
+        help_text='Sale end date (optional — leave blank for no end limit)',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', '-updated_at', '-id']
+        verbose_name = 'Sale announcement'
+        verbose_name_plural = 'Sale announcements'
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_currently_visible(self):
+        if not self.is_active:
+            return False
+        from django.utils import timezone as dj_tz
+
+        today = dj_tz.localdate()
+        if self.start_date and today < self.start_date:
+            return False
+        if self.end_date and today > self.end_date:
+            return False
+        return True
+
+
 class AtelierStorySlide(models.Model):
     """Accordion / interactive selector under “The Atelier” intro — craftsmanship stories."""
 

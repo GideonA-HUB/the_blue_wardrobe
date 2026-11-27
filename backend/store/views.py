@@ -20,7 +20,7 @@ from django.db.models import Prefetch
 from .models import (
     Collection, Design, DesignImage, SizeInventory, SizeMeasurement, Cart, CartItem, SiteAsset, ContactMessage, Subscriber, Order,
     Customer, OrderItem, PaymentLog, Video, VideoComment, VideoLike, VideoCommentLike, InfoCard, Material, DesignReview,
-    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, StoreCurrencySettings,
+    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement, StoreCurrencySettings,
 )
 from .payment_utils import finalize_order_from_cart, parse_flutterwave_meta, send_order_emails
 from .currency_utils import (
@@ -37,7 +37,7 @@ from .serializers import (
     ContactMessageSerializer, SubscriberSerializer, OrderSerializer,
     VideoSerializer, VideoCommentSerializer, InfoCardSerializer, MaterialSerializer, CustomerSerializer,
     CartSerializer, CartItemSerializer, DesignReviewSerializer,
-    HeroMarqueeSlideSerializer, AtelierStorySlideSerializer,
+    HeroMarqueeSlideSerializer, AtelierStorySlideSerializer, SaleAnnouncementSerializer,
 )
 
 
@@ -302,8 +302,12 @@ class SiteAssetViewSet(viewsets.ReadOnlyModelViewSet):
 @permission_classes([AllowAny])
 def homepage_content(request):
     """
-    Public bundle for home hero copy, marquee images, and Atelier interactive selector slides.
+    Public bundle for home hero copy, marquee images, sale announcements,
+    and Atelier interactive selector slides.
     """
+    from django.db.models import Q
+    from django.utils import timezone as dj_tz
+
     hero_copy, _ = HomeHeroCopy.objects.get_or_create(
         pk=1,
         defaults={
@@ -319,6 +323,13 @@ def homepage_content(request):
     ctx = {'request': request}
     hero_slides = HeroMarqueeSlide.objects.filter(is_active=True).order_by('sort_order', 'id')
     atelier_slides = AtelierStorySlide.objects.filter(is_active=True).order_by('sort_order', 'id')
+    today = dj_tz.localdate()
+    sale_announcements = (
+        SaleAnnouncement.objects.filter(is_active=True)
+        .filter(Q(start_date__isnull=True) | Q(start_date__lte=today))
+        .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
+        .order_by('order', '-updated_at', '-id')
+    )
     return Response(
         {
             'hero': {
@@ -328,6 +339,9 @@ def homepage_content(request):
                 'description': hero_copy.description,
                 'slides': HeroMarqueeSlideSerializer(hero_slides, many=True, context=ctx).data,
             },
+            'sale_announcements': SaleAnnouncementSerializer(
+                sale_announcements, many=True, context=ctx
+            ).data,
             'atelier_slides': AtelierStorySlideSerializer(atelier_slides, many=True, context=ctx).data,
         }
     )
