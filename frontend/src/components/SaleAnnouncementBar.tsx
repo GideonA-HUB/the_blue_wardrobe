@@ -98,6 +98,23 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
       .filter(Boolean)
       .join('   ·   ') || primary.marquee_text
 
+  const formatDate = (value?: string | null) => {
+    if (!value) return null
+    const parsed = new Date(`${value}T12:00:00`)
+    if (Number.isNaN(parsed.getTime())) return null
+    return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
+  const startLabel = formatDate(primary.start_date)
+  const endLabel = formatDate(primary.end_date)
+  const scheduleLabel =
+    startLabel && endLabel
+      ? `${startLabel} – ${endLabel}`
+      : startLabel
+        ? `From ${startLabel}`
+        : endLabel
+          ? `Until ${endLabel}`
+          : null
+
   return (
     <section
       aria-label="Sale announcement"
@@ -125,12 +142,16 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
             ) : null}
             {primary.headline ? (
               <p className="text-sm font-medium text-blue-50/90 sm:text-base">{primary.headline}</p>
-            ) : (
-              <p className="font-serif text-lg font-semibold tracking-tight text-white sm:text-xl">
-                {primary.title}
-              </p>
-            )}
+            ) : null}
           </div>
+
+          <h2 className="mt-2 font-serif text-xl font-semibold tracking-tight text-white sm:text-2xl md:text-3xl">
+            {primary.title}
+          </h2>
+
+          {scheduleLabel ? (
+            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-blue-100/70">{scheduleLabel}</p>
+          ) : null}
 
           {offers.length > 0 ? (
             <div className="mt-3 flex flex-wrap gap-2">

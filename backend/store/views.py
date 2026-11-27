@@ -324,9 +324,11 @@ def homepage_content(request):
     hero_slides = HeroMarqueeSlide.objects.filter(is_active=True).order_by('sort_order', 'id')
     atelier_slides = AtelierStorySlide.objects.filter(is_active=True).order_by('sort_order', 'id')
     today = dj_tz.localdate()
+    # Show active announcements until end_date (inclusive).
+    # start_date is informational for the sale window copy — do not hide
+    # upcoming promos before the sale opens (Christmas ads need to run early).
     sale_announcements = (
         SaleAnnouncement.objects.filter(is_active=True)
-        .filter(Q(start_date__isnull=True) | Q(start_date__lte=today))
         .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
         .order_by('order', '-updated_at', '-id')
     )

@@ -726,7 +726,9 @@ class SaleAnnouncementAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Visibility', {
             'description': (
-                'Inactive announcements are hidden. Optional dates auto-hide outside the sale window.'
+                'Inactive announcements are hidden. End date auto-hides the banner after the sale. '
+                'Start date is for your sale schedule — upcoming sales still show on the homepage '
+                'so customers can see the promo early.'
             ),
             'fields': ('is_active', 'order', 'start_date', 'end_date'),
         }),

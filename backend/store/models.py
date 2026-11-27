@@ -470,12 +470,12 @@ class SaleAnnouncement(models.Model):
     start_date = models.DateField(
         null=True,
         blank=True,
-        help_text='Sale start date (optional — leave blank for no start limit)',
+        help_text='Sale start date (schedule only — banner still shows before this date if Active)',
     )
     end_date = models.DateField(
         null=True,
         blank=True,
-        help_text='Sale end date (optional — leave blank for no end limit)',
+        help_text='Sale end date — banner hides after this day (leave blank to keep showing)',
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -490,13 +490,12 @@ class SaleAnnouncement(models.Model):
 
     @property
     def is_currently_visible(self):
+        """Active ads show until end_date; start_date does not hide upcoming promos."""
         if not self.is_active:
             return False
         from django.utils import timezone as dj_tz
 
         today = dj_tz.localdate()
-        if self.start_date and today < self.start_date:
-            return False
         if self.end_date and today > self.end_date:
             return False
         return True
