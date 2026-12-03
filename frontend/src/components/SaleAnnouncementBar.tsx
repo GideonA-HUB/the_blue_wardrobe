@@ -1,6 +1,13 @@
 import React, { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 
+export type SaleAnnouncementPoster = {
+  id: number
+  image_url: string
+  alt_text?: string
+  sort_order?: number
+}
+
 export type SaleAnnouncement = {
   id: number
   title: string
@@ -12,6 +19,7 @@ export type SaleAnnouncement = {
   marquee_text: string
   megaphone_image_url?: string | null
   poster_image_url?: string | null
+  posters?: SaleAnnouncementPoster[]
   cta_label?: string
   cta_url?: string
   order?: number
@@ -54,7 +62,6 @@ function MarqueeTrack({ text }: { text: string }) {
   const segments = useMemo(() => {
     const clean = text.trim()
     if (!clean) return []
-    // Duplicate enough copies for a seamless loop on wide screens
     return Array.from({ length: 4 }, () => clean)
   }, [text])
 
@@ -82,11 +89,30 @@ function MarqueeTrack({ text }: { text: string }) {
   )
 }
 
+function resolvePosters(announcement: SaleAnnouncement): SaleAnnouncementPoster[] {
+  const fromList = Array.isArray(announcement.posters)
+    ? announcement.posters.filter((p) => Boolean(p?.image_url))
+    : []
+  if (fromList.length > 0) return fromList
+  if (announcement.poster_image_url) {
+    return [
+      {
+        id: 0,
+        image_url: announcement.poster_image_url,
+        alt_text: announcement.title,
+        sort_order: 0,
+      },
+    ]
+  }
+  return []
+}
+
 export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementBarProps) {
   const active = Array.isArray(announcements) ? announcements : []
   if (active.length === 0) return null
 
   const primary = active[0]
+  const posters = resolvePosters(primary)
   const offers = [primary.offer_website, primary.offer_whatsapp, primary.offer_extra].filter(
     (value): value is string => Boolean(value && value.trim()),
   )
@@ -115,6 +141,15 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
           ? `Until ${endLabel}`
           : null
 
+  const posterGridClass =
+    posters.length <= 1
+      ? 'grid grid-cols-1 gap-2'
+      : posters.length === 2
+        ? 'grid grid-cols-2 gap-2 sm:gap-3'
+        : posters.length === 3
+          ? 'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3'
+          : 'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4'
+
   return (
     <section
       aria-label="Sale announcement"
@@ -122,19 +157,19 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.18),transparent_55%)]" />
 
-      <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8">
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8">
         {primary.megaphone_image_url ? (
-          <div className="hidden shrink-0 lg:block">
+          <div className="mx-auto shrink-0 sm:mx-0 lg:block">
             <img
               src={primary.megaphone_image_url}
               alt=""
-              className="h-20 w-20 object-contain drop-shadow-lg xl:h-24 xl:w-24"
+              className="mx-auto h-14 w-14 object-contain drop-shadow-lg sm:h-16 sm:w-16 lg:h-20 lg:w-20 xl:h-24 xl:w-24"
             />
           </div>
         ) : null}
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1 text-center lg:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
             {primary.badge_text ? (
               <span className="inline-flex rounded-full border border-blue-luxury-300/40 bg-blue-luxury-500/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-blue-luxury-100">
                 {primary.badge_text}
@@ -154,7 +189,7 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
           ) : null}
 
           {offers.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
               {offers.map((offer) => (
                 <span
                   key={offer}
@@ -167,7 +202,7 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
           ) : null}
 
           {ctaLabel ? (
-            <div className="mt-4">
+            <div className="mt-4 flex justify-center lg:justify-start">
               <CtaLink
                 label={ctaLabel}
                 url={ctaUrl}
@@ -177,13 +212,23 @@ export default function SaleAnnouncementBar({ announcements }: SaleAnnouncementB
           ) : null}
         </div>
 
-        {primary.poster_image_url ? (
-          <div className="mx-auto w-full max-w-[11rem] shrink-0 sm:max-w-[13rem] lg:mx-0">
-            <img
-              src={primary.poster_image_url}
-              alt={primary.title}
-              className="aspect-[3/4] w-full rounded-lg object-cover object-top shadow-xl ring-1 ring-white/10"
-            />
+        {posters.length > 0 ? (
+          <div
+            className={`w-full shrink-0 lg:w-auto lg:max-w-[min(100%,36rem)] xl:max-w-[42rem] ${posterGridClass}`}
+          >
+            {posters.map((poster) => (
+              <div
+                key={poster.id || poster.image_url}
+                className="overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
+              >
+                <img
+                  src={poster.image_url}
+                  alt={poster.alt_text || primary.title}
+                  className="aspect-[3/4] w-full object-cover object-top"
+                  loading="lazy"
+                />
+              </div>
+            ))}
           </div>
         ) : null}
       </div>

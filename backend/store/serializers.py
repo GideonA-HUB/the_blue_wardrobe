@@ -6,7 +6,7 @@ from .currency_utils import convert_from_ngn
 from .models import (
     Collection, Design, DesignImage, SizeMeasurement, SizeInventory, Cart, CartItem, Material, SiteAsset, Order, OrderItem,
     Customer, ContactMessage, Subscriber, Video, VideoComment, VideoLike, VideoCommentLike, InfoCard, DesignReview,
-    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement,
+    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement, SaleAnnouncementPoster,
 )
 
 
@@ -54,9 +54,21 @@ class AtelierStorySlideSerializer(serializers.ModelSerializer):
         return absolute_media_url(self.context.get('request'), obj.image)
 
 
+class SaleAnnouncementPosterSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SaleAnnouncementPoster
+        fields = ['id', 'image_url', 'alt_text', 'sort_order']
+
+    def get_image_url(self, obj):
+        return absolute_media_url(self.context.get('request'), obj.image)
+
+
 class SaleAnnouncementSerializer(serializers.ModelSerializer):
     megaphone_image_url = serializers.SerializerMethodField()
     poster_image_url = serializers.SerializerMethodField()
+    posters = serializers.SerializerMethodField()
 
     class Meta:
         model = SaleAnnouncement
@@ -71,6 +83,7 @@ class SaleAnnouncementSerializer(serializers.ModelSerializer):
             'marquee_text',
             'megaphone_image_url',
             'poster_image_url',
+            'posters',
             'cta_label',
             'cta_url',
             'order',
@@ -81,7 +94,23 @@ class SaleAnnouncementSerializer(serializers.ModelSerializer):
     def get_megaphone_image_url(self, obj):
         return absolute_media_url(self.context.get('request'), obj.megaphone_image)
 
+    def _active_posters(self, obj):
+        posters = getattr(obj, '_prefetched_objects_cache', {}).get('posters')
+        if posters is not None:
+            return [p for p in posters if p.is_active]
+        return list(obj.posters.filter(is_active=True).order_by('sort_order', 'id'))
+
+    def get_posters(self, obj):
+        return SaleAnnouncementPosterSerializer(
+            self._active_posters(obj),
+            many=True,
+            context=self.context,
+        ).data
+
     def get_poster_image_url(self, obj):
+        posters = self._active_posters(obj)
+        if posters:
+            return absolute_media_url(self.context.get('request'), posters[0].image)
         return absolute_media_url(self.context.get('request'), obj.poster_image)
 
 

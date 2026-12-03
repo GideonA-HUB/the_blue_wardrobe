@@ -8,7 +8,8 @@ from .models import (
     Material, Collection, Design, DesignImage, SizeMeasurement, SizeInventory, Cart, CartItem, SiteAsset, Customer, Order, OrderItem,
     ContactMessage, Subscriber, PaymentLog, Video, VideoComment, VideoLike, VideoCommentLike, InfoCard,
     BusinessProfile, BlogPost, BlogPostMedia, BlogComment, BlogPostLike, BlogCommentLike, DesignReview,
-    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement, StoreCurrencySettings,
+    HomeHeroCopy, HeroMarqueeSlide, AtelierStorySlide, SaleAnnouncement, SaleAnnouncementPoster,
+    StoreCurrencySettings,
 )
 
 
@@ -708,11 +709,19 @@ class AtelierStorySlideAdmin(admin.ModelAdmin):
     search_fields = ('title', 'description')
 
 
+class SaleAnnouncementPosterInline(admin.TabularInline):
+    model = SaleAnnouncementPoster
+    extra = 1
+    fields = ('image', 'alt_text', 'sort_order', 'is_active')
+    ordering = ('sort_order', 'id')
+
+
 @admin.register(SaleAnnouncement)
 class SaleAnnouncementAdmin(admin.ModelAdmin):
     list_display = (
         'title',
         'badge_text',
+        'poster_count',
         'start_date',
         'end_date',
         'is_active',
@@ -723,6 +732,7 @@ class SaleAnnouncementAdmin(admin.ModelAdmin):
     list_editable = ('is_active', 'order')
     search_fields = ('title', 'badge_text', 'headline', 'marquee_text')
     ordering = ('order', '-updated_at')
+    inlines = [SaleAnnouncementPosterInline]
     fieldsets = (
         ('Visibility', {
             'description': (
@@ -745,14 +755,19 @@ class SaleAnnouncementAdmin(admin.ModelAdmin):
         }),
         ('Images', {
             'description': (
-                'Upload the megaphone graphic and/or the sale poster. Leave blank to hide those slots.'
+                'Megaphone appears on the left (desktop). Add one or more posters below — '
+                'they display side by side on mobile and desktop.'
             ),
-            'fields': ('megaphone_image', 'poster_image'),
+            'fields': ('megaphone_image',),
         }),
         ('Call to action', {
             'fields': ('cta_label', 'cta_url'),
         }),
     )
+
+    def poster_count(self, obj):
+        return obj.posters.filter(is_active=True).count()
+    poster_count.short_description = 'Posters'
 
 
 @admin.register(StoreCurrencySettings)

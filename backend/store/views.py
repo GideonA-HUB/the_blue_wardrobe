@@ -330,6 +330,7 @@ def homepage_content(request):
     sale_announcements = (
         SaleAnnouncement.objects.filter(is_active=True)
         .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
+        .prefetch_related('posters')
         .order_by('order', '-updated_at', '-id')
     )
     return Response(

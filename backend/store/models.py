@@ -453,7 +453,7 @@ class SaleAnnouncement(models.Model):
         upload_to='announcements/',
         null=True,
         blank=True,
-        help_text='Optional sale poster graphic (right side / mobile).',
+        help_text='Legacy single poster (prefer Poster images below). Kept for older data.',
     )
     cta_label = models.CharField(max_length=80, blank=True, default='Shop the Sale')
     cta_url = models.CharField(
@@ -499,6 +499,29 @@ class SaleAnnouncement(models.Model):
         if self.end_date and today > self.end_date:
             return False
         return True
+
+
+class SaleAnnouncementPoster(models.Model):
+    """Multiple sale posters shown side-by-side on the homepage announcement bar."""
+
+    announcement = models.ForeignKey(
+        SaleAnnouncement,
+        on_delete=models.CASCADE,
+        related_name='posters',
+    )
+    image = models.ImageField(upload_to='announcements/posters/')
+    alt_text = models.CharField(max_length=255, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+        verbose_name = 'Sale announcement poster'
+        verbose_name_plural = 'Sale announcement posters'
+
+    def __str__(self):
+        return f'Poster {self.id} for {self.announcement_id}'
 
 
 class AtelierStorySlide(models.Model):
